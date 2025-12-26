@@ -3,10 +3,15 @@ const cors = require('cors');
 const express = require('express');
 const dotenv = require('dotenv');
 
+//load api from dotenv
+dotenv.config();
+
+console.log("Riot API Key:", process.env.RIOT_API_KEY);
+
 
 //create express app :
 const app = express()
-const port = 3000
+const port = process.env.PORT || 3000;
 app.use(cors())
 
 const jsonMiddleware = (req, res, next) => {
@@ -15,24 +20,33 @@ const jsonMiddleware = (req, res, next) => {
 };
 
 app.use(jsonMiddleware);
+app.use(cors());
 
 
+const summonerRoutes = require('./routes/summoner');
+
+
+
+// Basic routes
 app.get('/', (req, res) => {
-  res.send('Hello World!')
-})
+  res.send('ARAM Leaderboard API is running! 🎮');
+});
 
 app.get('/health', (req, res) => {
-  res.json({ message: 'Health check successful!' })
-})
+  res.json({ 
+    status: 'ok',
+    message: 'Health check successful!',
+    timestamp: new Date().toISOString()
+  });
+});
+
+app.use('/api/summoner', summonerRoutes);
+
+//start server
 
 app.listen(port, () => {
-  console.log(`Example app listening on port ${port}`)
-})
-
-//basic copypasta scaffolding for the express gate
-
-// TODO: Import express, cors, dotenv
-// TODO: Create Express app
-// TODO: Add middleware (cors, json)
-// TODO: Create /health route
-// TODO: Listen on PORT
+  console.log(`🚀 Server listening on http://localhost:${port}`);
+  console.log(`📝 API Documentation:`);
+  console.log(`   GET /health - Health check`);
+  console.log(`   GET /api/summoner/:gameName/:tagLine - Lookup player`);
+});
