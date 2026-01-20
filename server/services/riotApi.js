@@ -39,7 +39,7 @@ async function getAccountByRiotId(gameName, tagLine, region = "americas") {
 
     return response.data;
   } catch (error) {
-    console.log(" RIOT API ERER: ", error.response?.data || error.message);
+    console.log("RIOT API ERROR:", error.response?.data || error.message);
 
     // Check common error cases
     if (error.response?.status === 404) {
@@ -49,6 +49,9 @@ async function getAccountByRiotId(gameName, tagLine, region = "americas") {
     } else if (error.response?.status === 429) {
       throw new Error("Rate limit exceeded - too many requests");
     }
+
+    // Catch-all for any other errors
+    throw new Error(`Riot API error: ${error.message}`);
   }
 }
 
